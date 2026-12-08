@@ -1,0 +1,68 @@
+SkillCraft/
+│
+├── main.py
+├── README.md
+├── requirements.txt
+├── .gitignore
+│
+├── models/
+│   ├── __init__.py
+│   ├── skill.py
+│   ├── attribute.py
+│   ├── practice_session.py
+│   └── attribute_weight.py
+│
+├── services/
+│   ├── __init__.py
+│   ├── progression_service.py
+│   ├── skill_service.py
+│   └── attribute_service.py
+│
+├── database/
+│   ├── __init__.py
+│   ├── database_manager.py
+│   └── schema.sql
+│
+├── repositories/
+│   ├── __init__.py
+│   ├── skill_repository.py
+│   ├── attribute_repository.py
+│   └── practice_repository.py
+│
+├── ui/
+│   ├── __init__.py
+│   ├── main_window.py
+│   │
+│   ├── pages/
+│   │   ├── __init__.py
+│   │   ├── dashboard_page.py
+│   │   ├── skills_page.py
+│   │   └── practice_page.py
+│   │
+│   ├── widgets/
+│   │   ├── __init__.py
+│   │   ├── radar_chart.py
+│   │   └── skill_card.py
+│   │
+│   └── dialogs/
+│       ├── __init__.py
+│       ├── skill_dialog.py
+│       └── practice_dialog.py
+│
+├── assets/
+│   ├── icons/
+│   └── styles/
+│       └── main.qss
+│
+├── data/
+│   └── skillcraft.db
+│
+├── tests/
+│   ├── __init__.py
+│   ├── test_models.py
+│   ├── test_progression.py
+│   └── test_repositories.py
+│
+├── docs/
+│
+└── .venv/
