@@ -1,0 +1,158 @@
+"""Provides the main application window and page navigation."""
+
+from PySide6.QtCore import Qt
+
+from PySide6.QtWidgets import (
+    QMainWindow,
+    QWidget,
+    QFrame,
+    QLabel,
+    QPushButton,
+    QButtonGroup,
+    QStackedWidget,
+    QHBoxLayout,
+    QVBoxLayout
+)
+
+from services.skill_service import SkillService
+from services.character_service import CharacterService
+
+
+class MainWindow(QMainWindow):
+
+    def __init__(
+        self,
+        skill_service: SkillService,
+        character_service: CharacterService
+    ) -> None:
+
+        super().__init__()
+
+        self.skill_service = skill_service
+        self.character_service = character_service
+
+        self.setWindowTitle("SkillCraft")
+        self.resize(1100, 700)
+        self.setMinimumSize(800, 500)
+
+        self._build_ui()
+
+        self.show_dashboard()
+
+    def _build_ui(self) -> None:
+
+        central_widget = QWidget()
+
+        self.setCentralWidget(central_widget)
+
+        main_layout = QHBoxLayout(central_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+
+        sidebar = self._build_sidebar()
+
+        self.pages = QStackedWidget()
+
+        self.dashboard_page = self._create_placeholder(
+            "Dashboard",
+            "Character overview coming soon."
+        )
+
+        self.skills_page = self._create_placeholder(
+            "Skills",
+            "Skill management coming soon."
+        )
+
+        self.pages.addWidget(self.dashboard_page)
+        self.pages.addWidget(self.skills_page)
+
+        main_layout.addWidget(sidebar)
+        main_layout.addWidget(self.pages, 1)
+
+    def _build_sidebar(self) -> QFrame:
+
+        sidebar = QFrame()
+        sidebar.setObjectName("sidebar")
+        sidebar.setFixedWidth(200)
+
+        layout = QVBoxLayout(sidebar)
+        layout.setContentsMargins(16, 16, 16, 16)
+        layout.setSpacing(10)
+
+        title = QLabel("SkillCraft")
+        title.setObjectName("sidebarTitle")
+
+        self.dashboard_button = QPushButton("Dashboard")
+        self.skills_button = QPushButton("Skills")
+
+        self.dashboard_button.setCheckable(True)
+        self.skills_button.setCheckable(True)
+
+        self.navigation_group = QButtonGroup(self)
+        self.navigation_group.setExclusive(True)
+
+        self.navigation_group.addButton(
+            self.dashboard_button
+        )
+
+        self.navigation_group.addButton(
+            self.skills_button
+        )
+
+        self.dashboard_button.clicked.connect(
+            self.show_dashboard
+        )
+
+        self.skills_button.clicked.connect(
+            self.show_skills
+        )
+
+        layout.addWidget(title)
+        layout.addSpacing(20)
+
+        layout.addWidget(self.dashboard_button)
+        layout.addWidget(self.skills_button)
+
+        layout.addStretch()
+
+        version = QLabel("Version 1.0.0")
+        version.setObjectName("sidebarVersion")
+
+        layout.addWidget(version)
+
+        return sidebar
+
+    @staticmethod
+    def _create_placeholder(
+        title: str,
+        description: str
+    ) -> QWidget:
+
+        page = QWidget()
+
+        layout = QVBoxLayout(page)
+        layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        heading = QLabel(title)
+        heading.setObjectName("pageTitle")
+        heading.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        message = QLabel(description)
+        message.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        layout.addWidget(heading)
+        layout.addWidget(message)
+
+        return page
+
+    def show_dashboard(self) -> None:
+
+        self.pages.setCurrentWidget(self.dashboard_page)
+
+        self.dashboard_button.setChecked(True)
+
+    def show_skills(self) -> None:
+
+        self.pages.setCurrentWidget(self.skills_page)
+
+        self.skills_button.setChecked(True)
