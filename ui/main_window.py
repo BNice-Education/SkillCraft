@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 
 from services.skill_service import SkillService
 from services.character_service import CharacterService
+from ui.pages.skills_page import SkillsPage
 
 
 class MainWindow(QMainWindow):
@@ -58,10 +59,8 @@ class MainWindow(QMainWindow):
             "Character overview coming soon."
         )
 
-        self.skills_page = self._create_placeholder(
-            "Skills",
-            "Skill management coming soon."
-        )
+        
+        self.skills_page = SkillsPage(self.skill_service)
 
         self.pages.addWidget(self.dashboard_page)
         self.pages.addWidget(self.skills_page)
@@ -152,6 +151,8 @@ class MainWindow(QMainWindow):
         self.dashboard_button.setChecked(True)
 
     def show_skills(self) -> None:
+
+        self.skills_page.refresh()
 
         self.pages.setCurrentWidget(self.skills_page)
 
