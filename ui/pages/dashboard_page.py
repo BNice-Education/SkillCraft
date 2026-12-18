@@ -24,6 +24,8 @@ from services.character_service import (
     CharacterSummary
 )
 
+from ui.widgets.radar_chart import RadarChart
+
 
 class DashboardPage(QWidget):
 
@@ -116,18 +118,16 @@ class DashboardPage(QWidget):
         radar_heading = QLabel("The Heroic Eight")
         radar_heading.setObjectName("sectionTitle")
 
-        self.radar_placeholder = QLabel(
-            "Attribute radar chart coming soon."
+        self.radar_chart = RadarChart(
+            labels=[
+                attribute_type.value.title()
+                for attribute_type in AttributeType
+            ],
+            maximum=MAX_LEVEL
         )
-
-        self.radar_placeholder.setAlignment(
-            Qt.AlignmentFlag.AlignCenter
-        )
-
-        self.radar_placeholder.setMinimumHeight(240)
 
         self.radar_layout.addWidget(radar_heading)
-        self.radar_layout.addWidget(self.radar_placeholder)
+        self.radar_layout.addWidget(self.radar_chart)
 
         layout.addWidget(radar_card)
 
@@ -273,6 +273,7 @@ class DashboardPage(QWidget):
 
         self._populate_statistics(summary)
         self._populate_attributes(summary)
+        self._populate_radar_chart(summary)
         self._populate_highest_skill(summary)
 
     def _populate_statistics(
@@ -347,3 +348,19 @@ class DashboardPage(QWidget):
             f"{highest.skill.name}{archive_status}"
             f" — Lv. {highest.level:.2f}"
         )
+    def _populate_radar_chart(
+        self,
+        summary: CharacterSummary
+    ) -> None:
+
+        levels_by_type = {
+            attribute.attribute_type: attribute.level
+            for attribute in summary.attributes
+        }
+
+        values = [
+            levels_by_type[attribute_type]
+            for attribute_type in AttributeType
+        ]
+
+        self.radar_chart.set_values(values)
