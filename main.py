@@ -38,7 +38,7 @@ def main() -> int:
         return 1
 
     skill_service = SkillService(database)
-
+ 
     character_service = CharacterService(skill_service)
 
     window = MainWindow(

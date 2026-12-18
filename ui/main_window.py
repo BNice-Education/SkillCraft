@@ -11,13 +11,18 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QStackedWidget,
     QHBoxLayout,
-    QVBoxLayout
+    QVBoxLayout,
+    QDialog,
+    QMessageBox
 )
 
 from services.skill_service import SkillService
 from services.character_service import CharacterService
 from ui.pages.skills_page import SkillsPage
 from ui.dialogs.skill_dialog import SkillDialog
+from ui.dialogs.practice_dialog import PracticeDialog
+import sqlite3
+
 
 
 class MainWindow(QMainWindow):
@@ -65,7 +70,10 @@ class MainWindow(QMainWindow):
 
         self.skills_page.add_skill_requested.connect(
             self.open_add_skill_dialog
-        )      
+        )
+        self.skills_page.practice_requested.connect(
+            self.open_practice_dialog
+        )
 
         self.pages.addWidget(self.dashboard_page)
         self.pages.addWidget(self.skills_page)
@@ -173,3 +181,37 @@ class MainWindow(QMainWindow):
         if dialog.exec() == QDialog.DialogCode.Accepted:
 
             self.show_skills()
+
+    def open_practice_dialog(self, skill_id: int) -> None:
+
+        try:
+
+            summary = self.skill_service.get_skill(skill_id)
+
+            if summary is None:
+                raise ValueError("The skill could not be found.")
+
+            if summary.skill.is_archived:
+                raise ValueError(
+                    "Restore this skill before logging practice."
+                )
+
+        except (ValueError, sqlite3.Error) as error:
+
+            QMessageBox.warning(
+                self,
+                "Unable to Log Practice",
+                str(error)
+            )
+
+            return
+
+        dialog = PracticeDialog(
+            skill_service=self.skill_service,
+            skill=summary.skill,
+            parent=self
+        )
+
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+
+            self.show_skills()          

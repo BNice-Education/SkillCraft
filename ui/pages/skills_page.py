@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QScrollArea,
     QHBoxLayout,
-    QVBoxLayout
+    QVBoxLayout,
 )
 
 from config import MAX_LEVEL
@@ -27,11 +27,8 @@ class SkillsPage(QWidget):
     practice_requested = Signal(int)
 
     def __init__(self, skill_service: SkillService) -> None:
-
         super().__init__()
-
         self.skill_service = skill_service
-
         self._build_ui()
 
     def _build_ui(self) -> None:
@@ -220,7 +217,7 @@ class SkillsPage(QWidget):
         practice_button = QPushButton("Log Practice")
 
         details_button.setEnabled(False)
-        practice_button.setEnabled(False)
+        practice_button.setEnabled(not skill.is_archived)
 
         details_button.clicked.connect(
             lambda checked=False, sid=skill_id:
