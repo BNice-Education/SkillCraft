@@ -22,7 +22,8 @@ class SkillRepository:
             skill_id=row["skill_id"],
             name=row["name"],
             description=row["description"],
-            starting_level=row["starting_level"]
+            starting_level=row["starting_level"],
+            is_archived=bool(row["is_archived"])
         )
 
     def create(self, skill: Skill) -> Skill:
@@ -35,14 +36,16 @@ class SkillRepository:
             INSERT INTO skills (
                 name,
                 description,
-                starting_level
+                starting_level,
+                is_archived
             )
-            VALUES (?, ?, ?)
+            VALUES (?, ?, ?, ?)
             """,
             (
                 skill.name,
                 skill.description,
-                skill.starting_level
+                skill.starting_level,
+                int(skill.is_archived)
             )
         )
 
@@ -113,6 +116,26 @@ class SkillRepository:
             WHERE skill_id = ?
             """,
             (skill_id,)
+        )
+
+        return cursor.rowcount > 0
+
+    def set_archived(
+        self,
+        skill_id: int,
+        is_archived: bool
+    ) -> bool:
+
+        cursor = self.connection.execute(
+            """
+            UPDATE skills
+            SET is_archived = ?
+            WHERE skill_id = ?
+            """,
+            (
+                int(is_archived),
+                skill_id
+            )
         )
 
         return cursor.rowcount > 0

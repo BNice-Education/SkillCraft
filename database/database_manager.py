@@ -68,7 +68,9 @@ class DatabaseManager:
                         CHECK (
                             starting_level BETWEEN
                             {MIN_LEVEL} AND {MAX_STARTING_LEVEL}
-                        )
+                        ),
+                    is_archived INTEGER NOT NULL DEFAULT 0
+                        CHECK (is_archived IN (0, 1))
                 );
 
                 CREATE TABLE IF NOT EXISTS practice_sessions (
@@ -105,6 +107,27 @@ class DatabaseManager:
                 CREATE TABLE IF NOT EXISTS app_metadata (
                     key TEXT PRIMARY KEY NOT NULL,
                     value TEXT NOT NULL
-                    );
+                );
+
                 COMMIT;
             """)
+
+            # Migrate existing databases to support archiving.
+
+            connection.execute("BEGIN IMMEDIATE")
+
+            columns = {
+                row["name"]
+                for row in connection.execute(
+                    "PRAGMA table_info(skills)"
+                )
+            }
+
+            if "is_archived" not in columns:
+
+                connection.execute("""
+                    ALTER TABLE skills
+                    ADD COLUMN is_archived INTEGER NOT NULL
+                        DEFAULT 0
+                        CHECK (is_archived IN (0, 1))
+                """)

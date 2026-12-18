@@ -6,6 +6,7 @@ class Skill:
     description: str = ""
     starting_level: int = 1
     skill_id: int | None = None
+    is_archived: bool = False
 
     def __post_init__(self) -> None:
         self.name = self.name.strip()

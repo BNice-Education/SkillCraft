@@ -85,7 +85,9 @@ class SkillsPage(QWidget):
     def refresh(self) -> None:
 
         try:
-            summaries = self.skill_service.get_skills()
+            summaries = self.skill_service.get_skills(
+                include_archived=False
+            )
 
         except (sqlite3.Error, ValueError) as error:
             self.status_label.setText(
@@ -98,7 +100,7 @@ class SkillsPage(QWidget):
         if not summaries:
 
             self.status_label.setText(
-                "No skills yet. Create a skill to get started."
+                "No active skills. Create a skill to get started."
             )
 
         else:

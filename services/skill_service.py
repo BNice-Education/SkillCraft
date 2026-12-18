@@ -147,7 +147,10 @@ class SkillService:
                 weights
             )
 
-    def get_skills(self) -> list[SkillSummary]:
+    def get_skills(
+        self,
+        include_archived: bool = True
+    ) -> list[SkillSummary]:
 
         with self.database.connect() as connection:
 
@@ -158,6 +161,7 @@ class SkillService:
             return [
                 self._build_summary(skill, sessions, weights)
                 for skill in skills.get_all()
+                if include_archived or not skill.is_archived
             ]
 
     def update_skill(
@@ -196,6 +200,22 @@ class SkillService:
 
             return skills.delete(skill_id)
 
+    def archive_skill(self, skill_id: int) -> bool:
+
+        with self.database.connect() as connection:
+
+            skills = SkillRepository(connection)
+
+            return skills.set_archived(skill_id, True)
+
+    def restore_skill(self, skill_id: int) -> bool:
+
+        with self.database.connect() as connection:
+
+            skills = SkillRepository(connection)
+
+            return skills.set_archived(skill_id, False)
+
     def log_practice(
         self,
         session: PracticeSession
@@ -203,7 +223,18 @@ class SkillService:
 
         with self.database.connect() as connection:
 
+            skills = SkillRepository(connection)
             sessions = PracticeSessionRepository(connection)
+
+            skill = skills.get_by_id(session.skill_id)
+
+            if skill is None:
+                raise ValueError("Skill does not exist.")
+
+            if skill.is_archived:
+                raise ValueError(
+                    "Restore this skill before logging practice."
+                )
 
             return sessions.create(session)
 
