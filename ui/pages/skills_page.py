@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QScrollArea,
     QHBoxLayout,
     QVBoxLayout,
+    QComboBox,
 )
 
 from config import MAX_LEVEL
@@ -54,6 +55,18 @@ class SkillsPage(QWidget):
 
         subtitle = QLabel("Develop and track your abilities.")
 
+        filter_layout = QHBoxLayout()
+
+        self.filter_input = QComboBox()
+
+        self.filter_input.addItem("Active Skills", "active")
+        self.filter_input.addItem("Archived Skills", "archived")
+        self.filter_input.addItem("All Skills", "all")
+
+        filter_layout.addWidget(QLabel("Show:"))
+        filter_layout.addWidget(self.filter_input)
+        filter_layout.addStretch()
+
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextFormat(Qt.TextFormat.PlainText)
@@ -78,31 +91,60 @@ class SkillsPage(QWidget):
         layout.addWidget(self.status_label)
         layout.addWidget(scroll_area, 1)
 
+        layout.addLayout(header)
+        layout.addWidget(subtitle)
+        layout.addLayout(filter_layout)
+        layout.addWidget(self.status_label)
+        layout.addWidget(scroll_area, 1)
+
+        self.filter_input.currentIndexChanged.connect(
+            self.refresh
+        )
+
     def refresh(self) -> None:
 
+        filter_mode = self.filter_input.currentData()
+
         try:
+
             summaries = self.skill_service.get_skills(
-                include_archived=False
+                include_archived=(filter_mode != "active")
             )
 
+            if filter_mode == "archived":
+
+                summaries = [
+                    summary
+                    for summary in summaries
+                    if summary.skill.is_archived
+                ]
+
         except (sqlite3.Error, ValueError) as error:
+
             self.status_label.setText(
                 f"Unable to refresh skills: {error}"
             )
+
             return
 
         self._clear_cards()
 
         if not summaries:
 
+            messages = {
+                "active": "No active skills.",
+                "archived": "No archived skills.",
+                "all": "No skills yet. Create a skill to get started."
+            }
+
             self.status_label.setText(
-                "No active skills. Create a skill to get started."
+                messages[filter_mode]
             )
 
         else:
 
             self.status_label.setText(
-                f"Skills tracked: {len(summaries)}"
+                f"Skills displayed: {len(summaries)}"
             )
 
             for summary in summaries:
@@ -146,7 +188,11 @@ class SkillsPage(QWidget):
 
         header = QHBoxLayout()
 
-        name = QLabel(skill.name)
+        name = QLabel(
+            f"{skill.name} (Archived)"
+            if skill.is_archived
+            else skill.name
+        )
         name.setObjectName("skillName")
         name.setTextFormat(Qt.TextFormat.PlainText)
         name.setWordWrap(True)
@@ -216,7 +262,6 @@ class SkillsPage(QWidget):
         details_button = QPushButton("Details")
         practice_button = QPushButton("Log Practice")
 
-        details_button.setEnabled(False)
         practice_button.setEnabled(not skill.is_archived)
 
         details_button.clicked.connect(
