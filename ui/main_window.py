@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 from services.skill_service import SkillService
 from services.character_service import CharacterService
 from ui.pages.skills_page import SkillsPage
+from ui.dialogs.skill_dialog import SkillDialog
 
 
 class MainWindow(QMainWindow):
@@ -61,6 +62,10 @@ class MainWindow(QMainWindow):
 
         
         self.skills_page = SkillsPage(self.skill_service)
+
+        self.skills_page.add_skill_requested.connect(
+            self.open_add_skill_dialog
+        )      
 
         self.pages.addWidget(self.dashboard_page)
         self.pages.addWidget(self.skills_page)
@@ -157,3 +162,14 @@ class MainWindow(QMainWindow):
         self.pages.setCurrentWidget(self.skills_page)
 
         self.skills_button.setChecked(True)
+
+    def open_add_skill_dialog(self) -> None:
+
+        dialog = SkillDialog(
+            skill_service=self.skill_service,
+            parent=self
+        )
+
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+
+            self.show_skills()

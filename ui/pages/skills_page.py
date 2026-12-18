@@ -46,7 +46,6 @@ class SkillsPage(QWidget):
         title.setObjectName("pageTitle")
 
         self.add_button = QPushButton("Add Skill")
-        self.add_button.setEnabled(False)
 
         self.add_button.clicked.connect(
             lambda: self.add_skill_requested.emit()
