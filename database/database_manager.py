@@ -102,5 +102,9 @@ class DatabaseManager:
                     idx_practice_sessions_skill_id
                     ON practice_sessions(skill_id);
 
+                CREATE TABLE IF NOT EXISTS app_metadata (
+                    key TEXT PRIMARY KEY NOT NULL,
+                    value TEXT NOT NULL
+                    );
                 COMMIT;
             """)

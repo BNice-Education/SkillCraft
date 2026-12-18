@@ -6,6 +6,7 @@ import sqlite3
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from database.database_manager import DatabaseManager
+from database.seed_data import seed_starter_skills
 
 from services.skill_service import SkillService
 from services.character_service import CharacterService
@@ -23,6 +24,8 @@ def main() -> int:
     try:
         database = DatabaseManager()
         database.initialize_database()
+
+        seed_starter_skills(database)
 
     except (sqlite3.Error, OSError) as error:
 
