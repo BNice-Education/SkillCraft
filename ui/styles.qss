@@ -1,0 +1,509 @@
+/* =========================================================
+   SkillCraft — Application Stylesheet
+   ========================================================= */
+
+
+/* =========================================================
+   1. Global Appearance
+   ========================================================= */
+
+QWidget {
+    color: #F1F5F9;
+    font-family: "Segoe UI";
+    font-size: 14px;
+}
+
+QMainWindow,
+QDialog,
+QMessageBox {
+    background-color: #111827;
+}
+
+QLabel {
+    background-color: transparent;
+}
+
+QWidget:disabled {
+    color: #64748B;
+}
+
+QToolTip {
+    background-color: #243244;
+    color: #F1F5F9;
+    border: 1px solid #475569;
+    padding: 6px;
+}
+
+
+/* =========================================================
+   2. Typography
+   ========================================================= */
+
+QLabel#pageTitle {
+    font-size: 28px;
+    font-weight: 600;
+    color: #F1F5F9;
+}
+
+QLabel#sectionTitle {
+    font-size: 18px;
+    font-weight: 600;
+    color: #E2E8F0;
+}
+
+QLabel#statTitle {
+    font-size: 13px;
+    color: #94A3B8;
+}
+
+QLabel#statValue {
+    font-size: 24px;
+    font-weight: 600;
+    color: #F1F5F9;
+}
+
+QLabel#skillName {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+QLabel#skillLevel {
+    font-size: 20px;
+    font-weight: 600;
+    color: #2DD4BF;
+}
+
+QLabel#skillAttributes {
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+QLabel#attributeName {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QLabel#attributeLevel {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2DD4BF;
+}
+
+QLabel#attributeXP {
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+QLabel#xpPreview {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2DD4BF;
+}
+
+
+/* =========================================================
+   3. Sidebar and Navigation
+   ========================================================= */
+
+QFrame#sidebar {
+    background-color: #182231;
+    border-right: 1px solid #334155;
+}
+
+QLabel#sidebarTitle {
+    font-size: 26px;
+    font-weight: 700;
+    color: #2DD4BF;
+}
+
+QLabel#sidebarVersion {
+    font-size: 12px;
+    color: #94A3B8;
+}
+
+QFrame#sidebar QPushButton {
+    background-color: transparent;
+    color: #94A3B8;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 12px;
+    text-align: left;
+    font-weight: 500;
+}
+
+QFrame#sidebar QPushButton:hover {
+    background-color: #243244;
+    color: #F1F5F9;
+}
+
+QFrame#sidebar QPushButton:checked {
+    background-color: #25443F;
+    color: #5EEAD4;
+    border: 1px solid #37635A;
+    font-weight: 600;
+}
+
+QFrame#sidebar QPushButton:pressed {
+    background-color: #1D3834;
+}
+
+
+/* =========================================================
+   4. Cards and Containers
+   ========================================================= */
+
+QFrame#skillCard,
+QFrame#statCard,
+QFrame#attributeCard,
+QFrame#radarCard {
+    background-color: #1E293B;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+QStackedWidget {
+    background-color: #111827;
+}
+
+QScrollArea {
+    background-color: #111827;
+    border: none;
+}
+
+
+/* =========================================================
+   5. Standard Buttons
+   ========================================================= */
+
+QPushButton {
+    background-color: #243244;
+    color: #E2E8F0;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 8px 14px;
+    min-height: 20px;
+    font-weight: 500;
+}
+
+QPushButton:hover {
+    background-color: #334155;
+    border-color: #64748B;
+    color: #FFFFFF;
+}
+
+QPushButton:pressed {
+    background-color: #182231;
+}
+
+QPushButton:focus {
+    border-color: #2DD4BF;
+}
+
+QPushButton:disabled {
+    background-color: #1E293B;
+    color: #64748B;
+    border-color: #334155;
+}
+
+
+/* =========================================================
+   6. Primary Action Buttons
+   ========================================================= */
+
+QPushButton#primaryButton,
+QPushButton:default {
+    background-color: #0F766E;
+    color: #FFFFFF;
+    border: 1px solid #14B8A6;
+    font-weight: 600;
+}
+
+QPushButton#primaryButton:hover,
+QPushButton:default:hover {
+    background-color: #115E59;
+    border-color: #2DD4BF;
+}
+
+QPushButton#primaryButton:pressed,
+QPushButton:default:pressed {
+    background-color: #134E4A;
+}
+
+QPushButton#primaryButton:disabled,
+QPushButton:default:disabled {
+    background-color: #1E293B;
+    color: #64748B;
+    border-color: #334155;
+}
+
+
+/* =========================================================
+   7. Destructive Action Buttons
+   ========================================================= */
+
+QPushButton#dangerButton {
+    background-color: transparent;
+    color: #F87171;
+    border: 1px solid #7F454D;
+}
+
+QPushButton#dangerButton:hover {
+    background-color: #45262D;
+    border-color: #F87171;
+}
+
+QPushButton#dangerButton:pressed {
+    background-color: #582C34;
+}
+
+QPushButton#dangerButton:disabled {
+    background-color: #1E293B;
+    color: #64748B;
+    border-color: #334155;
+}
+
+
+/* =========================================================
+   8. Progress Bars
+   ========================================================= */
+
+QProgressBar {
+    background-color: #334155;
+    border: none;
+    border-radius: 4px;
+    min-height: 8px;
+    max-height: 8px;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #2DD4BF;
+    border-radius: 4px;
+}
+
+
+/* =========================================================
+   9. Input Fields
+   ========================================================= */
+
+QLineEdit,
+QPlainTextEdit,
+QTextEdit,
+QSpinBox,
+QDoubleSpinBox,
+QDateEdit,
+QComboBox {
+    background-color: #182231;
+    color: #F1F5F9;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 8px;
+    selection-background-color: #0F766E;
+    selection-color: #FFFFFF;
+}
+
+QLineEdit:hover,
+QPlainTextEdit:hover,
+QTextEdit:hover,
+QSpinBox:hover,
+QDoubleSpinBox:hover,
+QDateEdit:hover,
+QComboBox:hover {
+    border-color: #64748B;
+}
+
+QLineEdit:focus,
+QPlainTextEdit:focus,
+QTextEdit:focus,
+QSpinBox:focus,
+QDoubleSpinBox:focus,
+QDateEdit:focus,
+QComboBox:focus {
+    border-color: #2DD4BF;
+}
+
+QLineEdit:disabled,
+QPlainTextEdit:disabled,
+QTextEdit:disabled,
+QSpinBox:disabled,
+QDoubleSpinBox:disabled,
+QDateEdit:disabled,
+QComboBox:disabled {
+    background-color: #1E293B;
+    color: #64748B;
+    border-color: #334155;
+}
+
+
+/* =========================================================
+   10. Dropdown Menus
+   ========================================================= */
+
+QComboBox {
+    padding-right: 28px;
+    min-height: 20px;
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 24px;
+    border-left: 1px solid #334155;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #475569;
+    selection-background-color: #0F766E;
+    selection-color: #FFFFFF;
+    outline: none;
+}
+
+QComboBox QAbstractItemView::item {
+    padding: 6px;
+    min-height: 22px;
+}
+
+
+/* =========================================================
+   11. Practice History Tables
+   ========================================================= */
+
+QTableWidget {
+    background-color: #182231;
+    alternate-background-color: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    gridline-color: #334155;
+    selection-background-color: #25443F;
+    selection-color: #F1F5F9;
+}
+
+QTableWidget::item {
+    padding: 6px;
+}
+
+QTableWidget::item:selected {
+    background-color: #25443F;
+    color: #F1F5F9;
+}
+
+QHeaderView::section {
+    background-color: #243244;
+    color: #CBD5E1;
+    border: none;
+    border-bottom: 1px solid #475569;
+    border-right: 1px solid #334155;
+    padding: 8px;
+    font-weight: 600;
+}
+
+QTableCornerButton::section {
+    background-color: #243244;
+    border: none;
+}
+
+
+/* =========================================================
+   12. Scrollbars
+   ========================================================= */
+
+QScrollBar:vertical {
+    background-color: #111827;
+    width: 10px;
+    margin: 0;
+    border: none;
+}
+
+QScrollBar::handle:vertical {
+    background-color: #475569;
+    border-radius: 5px;
+    min-height: 30px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background-color: #64748B;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background-color: transparent;
+}
+
+QScrollBar:horizontal {
+    background-color: #111827;
+    height: 10px;
+    margin: 0;
+    border: none;
+}
+
+QScrollBar::handle:horizontal {
+    background-color: #475569;
+    border-radius: 5px;
+    min-width: 30px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background-color: #64748B;
+}
+
+QScrollBar::add-line:horizontal,
+QScrollBar::sub-line:horizontal {
+    width: 0;
+}
+
+QScrollBar::add-page:horizontal,
+QScrollBar::sub-page:horizontal {
+    background-color: transparent;
+}
+
+
+/* =========================================================
+   13. Menus
+   ========================================================= */
+
+QMenu {
+    background-color: #1E293B;
+    color: #E2E8F0;
+    border: 1px solid #475569;
+    padding: 4px;
+}
+
+QMenu::item {
+    padding: 6px 24px;
+    border-radius: 4px;
+}
+
+QMenu::item:selected {
+    background-color: #25443F;
+    color: #F1F5F9;
+}
+
+QCalendarWidget {
+    background-color: #1E293B;
+}
+
+QCalendarWidget QToolButton {
+    background-color: #243244;
+    color: #E2E8F0;
+    border: none;
+    border-radius: 4px;
+    padding: 6px;
+}
+
+QCalendarWidget QToolButton:hover {
+    background-color: #334155;
+}
+
+QCalendarWidget QAbstractItemView {
+    background-color: #182231;
+    selection-background-color: #0F766E;
+    selection-color: #FFFFFF;
+}
