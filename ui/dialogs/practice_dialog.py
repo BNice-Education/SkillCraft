@@ -20,6 +20,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout
 )
 
+from config import MINUTES_PER_HOUR
+
 from models.skill import Skill
 from models.practice_session import PracticeSession
 
@@ -29,13 +31,7 @@ from services.progression_service import ProgressionService
 
 class PracticeDialog(QDialog):
 
-    def __init__(
-        self,
-        skill_service: SkillService,
-        skill: Skill,
-        session: PracticeSession | None = None,
-        parent=None
-    ) -> None:
+    def __init__(self,skill_service: SkillService, skill: Skill, session: PracticeSession | None = None, parent=None) -> None:
 
         super().__init__(parent)
 
@@ -45,9 +41,7 @@ class PracticeDialog(QDialog):
         if session is not None:
 
             if session.skill_id != skill.skill_id:
-                raise ValueError(
-                    "Practice session belongs to another skill."
-                )
+                raise ValueError("Practice session belongs to another skill.")
 
         self.skill_service = skill_service
         self.progression = ProgressionService()
@@ -55,11 +49,7 @@ class PracticeDialog(QDialog):
         self.skill = skill
         self.session = session
 
-        self.setWindowTitle(
-            "Log Practice"
-            if session is None
-            else "Edit Practice"
-        )
+        self.setWindowTitle("Log Practice" if session is None else "Edit Practice")
 
         self.setMinimumWidth(420)
 
@@ -100,7 +90,7 @@ class PracticeDialog(QDialog):
         self.hours_input.setSuffix(" h")
 
         self.minutes_input = QSpinBox()
-        self.minutes_input.setRange(0, 59)
+        self.minutes_input.setRange(0, MINUTES_PER_HOUR - 1)
         self.minutes_input.setSuffix(" min")
         self.minutes_input.setValue(30)
 
@@ -111,9 +101,7 @@ class PracticeDialog(QDialog):
 
         self.notes_input = QPlainTextEdit()
 
-        self.notes_input.setPlaceholderText(
-            "What did you practice?"
-        )
+        self.notes_input.setPlaceholderText("What did you practice?")
 
         self.notes_input.setMaximumHeight(120)
 
@@ -128,112 +116,70 @@ class PracticeDialog(QDialog):
 
         self.validation_label = QLabel()
         self.validation_label.setWordWrap(True)
+        self.validation_label.setTextFormat(Qt.TextFormat.PlainText)
 
         layout.addWidget(self.duration_label)
         layout.addWidget(self.xp_label)
         layout.addWidget(self.validation_label)
 
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Save
-            | QDialogButtonBox.StandardButton.Cancel
-        )
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
 
-        self.save_button = buttons.button(
-            QDialogButtonBox.StandardButton.Save
-        )
+        self.save_button = buttons.button( QDialogButtonBox.StandardButton.Save)
 
-        self.save_button.setText(
-            "Log Practice"
-            if self.session is None
-            else "Save Changes"
-        )
+        self.save_button.setText("Log Practice" if self.session is None else "Save Changes" )
+
+        self.save_button.setObjectName("primaryButton")
 
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
 
         layout.addWidget(buttons)
 
-        self.hours_input.valueChanged.connect(
-            self._refresh_validation
-        )
+        self.hours_input.valueChanged.connect(self._refresh_validation)
 
-        self.minutes_input.valueChanged.connect(
-            self._refresh_validation
-        )
+        self.minutes_input.valueChanged.connect(self._refresh_validation)
 
     def _populate_fields(self) -> None:
 
         practice_date = self.session.practice_date
+        self.date_input.setDate(QDate(practice_date.year,practice_date.month,practice_date.day))
 
-        self.date_input.setDate(
-            QDate(
-                practice_date.year,
-                practice_date.month,
-                practice_date.day
-            )
-        )
+        hours, minutes = divmod(self.session.duration_minutes,MINUTES_PER_HOUR)
 
-        hours, minutes = divmod(
-            self.session.duration_minutes,
-            60
-        )
-
-        self.hours_input.setMaximum(
-            max(self.hours_input.maximum(), hours)
-        )
+        self.hours_input.setMaximum(max(self.hours_input.maximum(), hours))
 
         self.hours_input.setValue(hours)
         self.minutes_input.setValue(minutes)
 
-        self.notes_input.setPlainText(
-            self.session.notes
-        )
+        self.notes_input.setPlainText(self.session.notes)
 
     def _get_total_minutes(self) -> int:
-
-        return (
-            self.hours_input.value() * 60
-            + self.minutes_input.value()
-        )
+        return (self.hours_input.value() * MINUTES_PER_HOUR + self.minutes_input.value())
 
     def _get_practice_date(self) -> date:
 
         selected_date = self.date_input.date()
 
-        return date(
-            selected_date.year(),
-            selected_date.month(),
-            selected_date.day()
-        )
+        return date(selected_date.year(), selected_date.month(), selected_date.day())
 
     def _refresh_validation(self) -> None:
 
         total_minutes = self._get_total_minutes()
 
-        xp = (
-            self.progression.earned_xp(total_minutes)
-            if total_minutes > 0
-            else 0
-        )
+        xp = (self.progression.earned_xp(total_minutes)
+            if total_minutes > 0 else 0)
 
-        self.duration_label.setText(
-            f"Total duration: {total_minutes:,} minutes"
-        )
+        self.duration_label.setText(f"Total duration: {total_minutes:,} minutes")
 
-        self.xp_label.setText(
-            f"Session XP: {xp:,}"
-        )
+        self.xp_label.setText(f"Session earned XP: {xp:,}")
 
         if total_minutes <= 0:
-
             error = "Practice duration must be greater than zero."
 
         elif self.session is None and self.skill.is_archived:
-
             error = "Restore this skill before logging practice."
 
         else:
-
             error = ""
 
         self.validation_label.setText(error)
@@ -248,10 +194,11 @@ class PracticeDialog(QDialog):
             return
 
         duration = self._get_total_minutes()
-        practice_date = self._get_practice_date()
         notes = self.notes_input.toPlainText().strip()
 
         try:
+
+            practice_date = self._get_practice_date()
 
             if self.session is None:
 
@@ -265,7 +212,6 @@ class PracticeDialog(QDialog):
                 self.skill_service.log_practice(session)
 
             else:
-
                 session = replace(
                     self.session,
                     duration_minutes=duration,
@@ -273,22 +219,18 @@ class PracticeDialog(QDialog):
                     notes=notes
                 )
 
-                if not self.skill_service.update_practice(
-                    session
-                ):
+                if not self.skill_service.update_practice(session):
 
-                    raise ValueError(
-                        "The practice session could not be found."
-                    )
+                    raise ValueError("The practice session could not be found.")
 
-        except (ValueError, sqlite3.Error) as error:
-
-            QMessageBox.warning(
-                self,
-                "Unable to Save Practice",
-                str(error)
-            )
-
+        except (ValueError, TypeError, sqlite3.Error) as error:
+            dialog = QMessageBox(self)
+            dialog.setIcon(QMessageBox.Icon.Warning)
+            dialog.setWindowTitle("Unable to Save Practice")
+            dialog.setTextFormat(Qt.TextFormat.PlainText)
+            dialog.setText(str(error))
+            dialog.setStandardButtons(QMessageBox.StandardButton.Ok)
+            dialog.exec()
             return
 
         self.accept()
