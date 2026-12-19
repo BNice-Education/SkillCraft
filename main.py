@@ -46,6 +46,7 @@ def configure_appearance(app: QApplication) -> None:
     }
 
     for role, color in colors.items():
+
         palette.setColor(role,QColor(color))
 
     disabled_roles = (
@@ -55,6 +56,7 @@ def configure_appearance(app: QApplication) -> None:
     )
 
     for role in disabled_roles:
+
         palette.setColor(QPalette.ColorGroup.Disabled,role,QColor("#64748B"))
 
     app.setPalette(palette)
@@ -62,10 +64,13 @@ def configure_appearance(app: QApplication) -> None:
     stylesheet_path = (Path(__file__).resolve().parent/ "ui"/ "styles.qss")
 
     try:
+
         stylesheet = stylesheet_path.read_text(encoding="utf-8")
+
         app.setStyleSheet(stylesheet)
 
     except (OSError, UnicodeError) as error:
+
         print(f"Unable to load stylesheet: {error}",file=sys.stderr)
 
 
@@ -85,8 +90,10 @@ def main() -> int:
 
         seed_starter_skills(database)
 
-    except (sqlite3.Error, OSError) as error:
-        QMessageBox.critical(None, "Database Error", f"Unable to initialize the database:\n{error}")
+    except (sqlite3.Error, OSError, ValueError, TypeError) as error:
+
+        QMessageBox.critical(None,"Database Error",f"Unable to initialize the database:\n{error}")
+
         return 1
 
     skill_service = SkillService(database)

@@ -7,10 +7,7 @@ import config
 
 from models.skill import Skill
 from models.attribute import Attribute, AttributeType
-from models.attribute_weight import (
-    AttributeWeight,
-    validate_attribute_weights
-)
+from models.attribute_weight import AttributeWeight, validate_attribute_weights
 
 
 class ProgressionService:
@@ -22,21 +19,12 @@ class ProgressionService:
         if not config.MIN_LEVEL <= level <= config.MAX_LEVEL:
             raise ValueError("Level is outside the permitted range.")
 
-        ratio = (
-            (level - config.MIN_LEVEL)
-            / (config.MAX_LEVEL - config.MIN_LEVEL)
-        )
+        ratio = ((level - config.MIN_LEVEL) / (config.MAX_LEVEL - config.MIN_LEVEL))
 
-        return ceil(
-            config.MAX_SKILL_XP
-            * ratio ** config.SKILL_CURVE_EXPONENT
-        )
+        return ceil(config.MAX_SKILL_XP * ratio ** config.SKILL_CURVE_EXPONENT)
 
     def attribute_xp_for_level(self, level: int) -> float:
-        return (
-            self.skill_xp_for_level(level)
-            * config.ATTRIBUTE_XP_MULTIPLIER
-        )
+        return (self.skill_xp_for_level(level) * config.ATTRIBUTE_XP_MULTIPLIER)
 
     def earned_xp(self, total_minutes: int) -> int:
         if type(total_minutes) is not int:
@@ -47,29 +35,18 @@ class ProgressionService:
 
         return total_minutes * config.XP_PER_MINUTE
 
-    def effective_skill_xp(
-        self,
-        skill: Skill,
-        total_minutes: int
-    ) -> int:
+    def effective_skill_xp(self, skill: Skill, total_minutes: int) -> int:
         if not isinstance(skill, Skill):
             raise TypeError("Expected a Skill object.")
 
-        starting_xp = self.skill_xp_for_level(
-            skill.starting_level
-        )
+        starting_xp = self.skill_xp_for_level(skill.starting_level)
 
         if skill.starting_level > config.MAX_STARTING_LEVEL:
-            raise ValueError(
-                "Starting level exceeds the permitted maximum."
-            )
+            raise ValueError("Starting level exceeds the permitted maximum.")
 
         earned_xp = self.earned_xp(total_minutes)
 
-        return min(
-            starting_xp + earned_xp,
-            config.MAX_SKILL_XP
-        )
+        return min(starting_xp + earned_xp, config.MAX_SKILL_XP)
 
     def _validate_xp(self, xp: int | float) -> None:
         if type(xp) not in (int, float):
@@ -78,11 +55,7 @@ class ProgressionService:
         if not 0 <= xp < float("inf"):
             raise ValueError("XP must be finite and nonnegative.")
 
-    def _level_from_xp(
-        self,
-        xp: int | float,
-        thresholds: Sequence[int | float]
-    ) -> float:
+    def _level_from_xp(self, xp: int | float, thresholds: Sequence[int | float]) -> float:
         self._validate_xp(xp)
 
         for index in range(len(thresholds) - 1):
@@ -97,24 +70,12 @@ class ProgressionService:
         return float(config.MAX_LEVEL)
 
     def skill_level(self, xp: int | float) -> float:
-        thresholds = [
-            self.skill_xp_for_level(level)
-            for level in range(
-                config.MIN_LEVEL,
-                config.MAX_LEVEL + 1
-            )
-        ]
+        thresholds = [self.skill_xp_for_level(level) for level in range(config.MIN_LEVEL, config.MAX_LEVEL + 1)]
 
         return self._level_from_xp(xp, thresholds)
 
     def attribute_level(self, xp: int | float) -> float:
-        thresholds = [
-            self.attribute_xp_for_level(level)
-            for level in range(
-                config.MIN_LEVEL,
-                config.MAX_LEVEL + 1
-            )
-        ]
+        thresholds = [self.attribute_xp_for_level(level) for level in range(config.MIN_LEVEL, config.MAX_LEVEL + 1)]
 
         return self._level_from_xp(xp, thresholds)
 
@@ -138,16 +99,9 @@ class ProgressionService:
 
         exponent = rank - config.FULL_CONTRIBUTION_COUNT - 1
 
-        return (
-            config.INITIAL_DECAY_MULTIPLIER
-            * config.CONTRIBUTION_DECAY_RATE ** exponent
-        )
+        return (config.INITIAL_DECAY_MULTIPLIER  * config.CONTRIBUTION_DECAY_RATE ** exponent)
 
-    def calculate_attribute_xp(
-        self,
-        skill_xp_by_id: Mapping[int, int | float],
-        weights: Sequence[AttributeWeight]
-    ) -> dict[AttributeType, float]:
+    def calculate_attribute_xp(self, skill_xp_by_id: Mapping[int, int | float], weights: Sequence[AttributeWeight]) -> dict[AttributeType, float]:
 
         grouped_weights: dict[int, list[AttributeWeight]] = {}
 
@@ -173,51 +127,28 @@ class ProgressionService:
 
             grouped_weights[weight.skill_id].append(weight)
 
-        contributions: dict[AttributeType, list[float]] = {
-            attribute_type: []
-            for attribute_type in AttributeType
-        }
+        contributions: dict[AttributeType, list[float]] = {attribute_type: [] for attribute_type in AttributeType}
 
         for skill_id, skill_weights in grouped_weights.items():
             validate_attribute_weights(skill_weights)
 
-            effective_xp = min(
-                skill_xp_by_id[skill_id],
-                config.MAX_SKILL_XP
-            )
+            effective_xp = min(skill_xp_by_id[skill_id], config.MAX_SKILL_XP)
 
             for weight in skill_weights:
-                contributions[weight.attribute_type].append(
-                    effective_xp * weight.weight
-                )
+                contributions[weight.attribute_type].append(effective_xp * weight.weight)
 
         attribute_xp: dict[AttributeType, float] = {}
 
         for attribute_type, values in contributions.items():
             ranked = sorted(values, reverse=True)
 
-            attribute_xp[attribute_type] = fsum(
-                value * self.contribution_multiplier(rank)
-                for rank, value in enumerate(ranked, start=1)
-            )
+            attribute_xp[attribute_type] = fsum(value * self.contribution_multiplier(rank)for rank, value in enumerate(ranked, start=1))
 
         return attribute_xp
 
-    def calculate_attributes(
-        self,
-        skill_xp_by_id: Mapping[int, int | float],
-        weights: Sequence[AttributeWeight]
-    ) -> list[Attribute]:
+    def calculate_attributes(self, skill_xp_by_id: Mapping[int, int | float], weights: Sequence[AttributeWeight]) -> list[Attribute]:
 
-        attribute_xp = self.calculate_attribute_xp(
-            skill_xp_by_id,
-            weights
-        )
+        attribute_xp = self.calculate_attribute_xp(skill_xp_by_id,weights)
 
-        return [
-            Attribute(
-                attribute_type,
-                self.attribute_level(xp)
-            )
-            for attribute_type, xp in attribute_xp.items()
-        ]
+        return [Attribute(attribute_type,self.attribute_level(xp))
+            for attribute_type, xp in attribute_xp.items()]

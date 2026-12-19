@@ -5,12 +5,8 @@ from dataclasses import dataclass, replace
 
 from database.database_manager import DatabaseManager
 from database.skill_repository import SkillRepository
-from database.practice_session_repository import (
-    PracticeSessionRepository
-)
-from database.attribute_weight_repository import (
-    AttributeWeightRepository
-)
+from database.practice_session_repository import PracticeSessionRepository
+from database.attribute_weight_repository import AttributeWeightRepository
 
 from models.skill import Skill
 from models.practice_session import PracticeSession
@@ -46,23 +42,14 @@ class SkillService:
     def _validate_skill(self, skill: Skill) -> Skill:
 
         skill = replace(skill)
-
         self.progression.effective_skill_xp(skill, 0)
-
         return skill
 
     @staticmethod
-    def _build_weights(
-        skill_id: int,
-        allocations: Mapping[AttributeType, float]
-    ) -> list[AttributeWeight]:
+    def _build_weights(skill_id: int, allocations: Mapping[AttributeType, float]) -> list[AttributeWeight]:
 
         return [
-            AttributeWeight(
-                skill_id=skill_id,
-                attribute_type=attribute_type,
-                weight=weight
-            )
+AttributeWeight(skill_id=skill_id,attribute_type=attribute_type, weight=weight)
             for attribute_type, weight in allocations.items()
         ]
 
@@ -76,18 +63,11 @@ class SkillService:
         if skill.skill_id is None:
             raise ValueError("Skill must have an ID.")
 
-        total_minutes = sessions.get_total_minutes(
-            skill.skill_id
-        )
+        total_minutes = sessions.get_total_minutes(skill.skill_id)
 
-        earned_xp = self.progression.earned_xp(
-            total_minutes
-        )
+        earned_xp = self.progression.earned_xp(total_minutes)
 
-        effective_xp = self.progression.effective_skill_xp(
-            skill,
-            total_minutes
-        )
+        effective_xp = self.progression.effective_skill_xp(skill,total_minutes)
 
         return SkillSummary(
             skill=skill,
@@ -96,16 +76,10 @@ class SkillService:
             effective_xp=effective_xp,
             level=self.progression.skill_level(effective_xp),
             progress=self.progression.skill_progress(effective_xp),
-            attribute_weights=tuple(
-                weights.get_for_skill(skill.skill_id)
-            )
+            attribute_weights=tuple(weights.get_for_skill(skill.skill_id))
         )
 
-    def create_skill(
-        self,
-        skill: Skill,
-        allocations: Mapping[AttributeType, float]
-    ) -> Skill:
+    def create_skill(self,skill: Skill,allocations: Mapping[AttributeType, float]) -> Skill:
 
         skill = self._validate_skill(skill)
 
@@ -116,15 +90,9 @@ class SkillService:
 
             saved_skill = skills.create(skill)
 
-            attribute_weights = self._build_weights(
-                saved_skill.skill_id,
-                allocations
-            )
+            attribute_weights = self._build_weights(saved_skill.skill_id,allocations)
 
-            weights.save_weights(
-                saved_skill.skill_id,
-                attribute_weights
-            )
+            weights.save_weights(saved_skill.skill_id,attribute_weights)
 
             return saved_skill
 
@@ -141,16 +109,9 @@ class SkillService:
             if skill is None:
                 return None
 
-            return self._build_summary(
-                skill,
-                sessions,
-                weights
-            )
+            return self._build_summary(skill,sessions,weights)
 
-    def get_skills(
-        self,
-        include_archived: bool = True
-    ) -> list[SkillSummary]:
+    def get_skills(self,include_archived: bool = True) -> list[SkillSummary]:
 
         with self.database.connect() as connection:
 
@@ -164,11 +125,7 @@ class SkillService:
                 if include_archived or not skill.is_archived
             ]
 
-    def update_skill(
-        self,
-        skill: Skill,
-        allocations: Mapping[AttributeType, float]
-    ) -> bool:
+    def update_skill(self,skill: Skill,allocations: Mapping[AttributeType, float]) -> bool:
 
         skill = self._validate_skill(skill)
 
@@ -180,48 +137,35 @@ class SkillService:
             if not skills.update(skill):
                 return False
 
-            attribute_weights = self._build_weights(
-                skill.skill_id,
-                allocations
-            )
+            attribute_weights = self._build_weights(skill.skill_id,allocations)
 
-            weights.save_weights(
-                skill.skill_id,
-                attribute_weights
-            )
+            weights.save_weights(skill.skill_id,attribute_weights)
 
             return True
 
     def delete_skill(self, skill_id: int) -> bool:
 
         with self.database.connect() as connection:
-
             skills = SkillRepository(connection)
-
             return skills.delete(skill_id)
 
     def archive_skill(self, skill_id: int) -> bool:
 
         with self.database.connect() as connection:
-
             skills = SkillRepository(connection)
-
             return skills.set_archived(skill_id, True)
 
     def restore_skill(self, skill_id: int) -> bool:
 
         with self.database.connect() as connection:
-
             skills = SkillRepository(connection)
-
             return skills.set_archived(skill_id, False)
 
-    def log_practice(
-        self,
-        session: PracticeSession
-    ) -> PracticeSession:
+    def log_practice(self,session: PracticeSession) -> PracticeSession:
 
         with self.database.connect() as connection:
+
+            connection.execute("BEGIN IMMEDIATE")
 
             skills = SkillRepository(connection)
             sessions = PracticeSessionRepository(connection)
@@ -232,38 +176,24 @@ class SkillService:
                 raise ValueError("Skill does not exist.")
 
             if skill.is_archived:
-                raise ValueError(
-                    "Restore this skill before logging practice."
-                )
+                raise ValueError("Restore this skill before logging practice.")
 
             return sessions.create(session)
 
-    def get_practice_history(
-        self,
-        skill_id: int
-    ) -> list[PracticeSession]:
+    def get_practice_history(self, skill_id: int) -> list[PracticeSession]:
 
         with self.database.connect() as connection:
-
             sessions = PracticeSessionRepository(connection)
-
             return sessions.get_for_skill(skill_id)
 
-    def update_practice(
-        self,
-        session: PracticeSession
-    ) -> bool:
+    def update_practice(self,session: PracticeSession) -> bool:
 
         with self.database.connect() as connection:
-
             sessions = PracticeSessionRepository(connection)
-
             return sessions.update(session)
 
     def delete_practice(self, session_id: int) -> bool:
 
         with self.database.connect() as connection:
-
             sessions = PracticeSessionRepository(connection)
-
             return sessions.delete(session_id)

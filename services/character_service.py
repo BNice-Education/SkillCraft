@@ -33,7 +33,7 @@ class CharacterService:
 
     def get_character_summary(self) -> CharacterSummary:
 
-        skills = self.skill_service.get_skills()
+        skills = self.skill_service.get_skills(include_archived=True)
 
         skill_xp_by_id: dict[int, int] = {}
         weights: list[AttributeWeight] = []
@@ -49,34 +49,20 @@ class CharacterService:
 
             weights.extend(summary.attribute_weights)
 
-        attribute_xp = self.progression.calculate_attribute_xp(
-            skill_xp_by_id,
-            weights
-        )
+        attribute_xp = self.progression.calculate_attribute_xp(skill_xp_by_id, weights)
 
         attributes = tuple(
-            Attribute(
-                attribute_type=attribute_type,
-                level=self.progression.attribute_level(xp)
-            )
+            Attribute(attribute_type=attribute_type, level=self.progression.attribute_level(xp))
             for attribute_type, xp in attribute_xp.items()
         )
 
-        highest_skill = max(
-            skills,
-            key=lambda summary: summary.level,
-            default=None
-        )
+        highest_skill = max(skills,key=lambda summary: summary.level,default=None)
 
         return CharacterSummary(
             attributes=attributes,
             attribute_xp=attribute_xp,
-            total_minutes=sum(
-                summary.total_minutes for summary in skills
-            ),
-            total_earned_xp=sum(
-                summary.earned_xp for summary in skills
-            ),
+            total_minutes=sum(summary.total_minutes for summary in skills),
+            total_earned_xp=sum(summary.earned_xp for summary in skills),
             skill_count=len(skills),
             highest_skill=highest_skill
         )
