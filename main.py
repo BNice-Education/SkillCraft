@@ -1,5 +1,3 @@
-"""Entry point for the SkillCraft application."""
-
 import sys
 import sqlite3
 
@@ -16,6 +14,7 @@ from services.skill_service import SkillService
 from services.character_service import CharacterService
 
 from ui.main_window import MainWindow
+from config import APP_NAME, APP_VERSION
 
 
 def configure_appearance(app: QApplication) -> None:
@@ -95,8 +94,8 @@ def main() -> int:
 
     app = QApplication(sys.argv)
 
-    app.setApplicationName("SkillCraft")
-    app.setApplicationVersion("1.0.0")
+    app.setApplicationName(APP_NAME)
+    app.setApplicationVersion(APP_VERSION)
 
     configure_appearance(app)
 

@@ -1,5 +1,9 @@
 """Shared configuration constants for SkillCraft."""
 
+# Application metadata
+
+APP_NAME = "SkillCraft"
+APP_VERSION = "1.0.0"
 
 # General progression boundaries
 MIN_LEVEL = 1
