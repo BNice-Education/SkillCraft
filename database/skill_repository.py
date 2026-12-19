@@ -8,11 +8,7 @@ from models.skill import Skill
 
 class SkillRepository:
 
-    def __init__(
-        self,
-        connection: sqlite3.Connection
-    ) -> None:
-
+    def __init__(self,connection: sqlite3.Connection) -> None:
         self.connection = connection
 
     @staticmethod
@@ -49,10 +45,7 @@ class SkillRepository:
             )
         )
 
-        return replace(
-            skill,
-            skill_id=cursor.lastrowid
-        )
+        return replace(skill,skill_id=cursor.lastrowid)
 
     def get_by_id(self, skill_id: int) -> Skill | None:
 
@@ -80,10 +73,7 @@ class SkillRepository:
             """
         ).fetchall()
 
-        return [
-            self._row_to_skill(row)
-            for row in rows
-        ]
+        return [self._row_to_skill(row)for row in rows]
 
     def update(self, skill: Skill) -> bool:
 
@@ -120,11 +110,7 @@ class SkillRepository:
 
         return cursor.rowcount > 0
 
-    def set_archived(
-        self,
-        skill_id: int,
-        is_archived: bool
-    ) -> bool:
+    def set_archived(self,skill_id: int, is_archived: bool) -> bool:
 
         cursor = self.connection.execute(
             """
@@ -132,10 +118,7 @@ class SkillRepository:
             SET is_archived = ?
             WHERE skill_id = ?
             """,
-            (
-                int(is_archived),
-                skill_id
-            )
+            (int(is_archived),skill_id)
         )
 
         return cursor.rowcount > 0
