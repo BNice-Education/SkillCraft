@@ -1,60 +1,60 @@
 # SkillCraft
 
-## Program Name
-SkillCraft — RPG-Inspired Skill Development Tracker
+SkillCraft is an RPG-inspired desktop application for tracking personal skill development. Users log practice time, earn experience points (XP), and develop skills and character attributes over time.
 
-## Description
-SkillCraft is a Python desktop application designed to make
-personal skill development more engaging through RPG-inspired
-progression systems.
+Developed as an individual final project for SDEV 220 at Ivy Tech Community College using Python, PySide6, and SQLite.
 
-Users will be able to create skills, log practice time, earn
-experience points (XP), and level up their skills. Skills will
-also contribute to character attributes, allowing users to
-visualize their overall personal development.
+## Features
 
-This application is being developed as an individual final
-project for SDEV 220 at Ivy Tech Community College.
+- Create, edit, archive, and delete skills.
+- Log, edit, and review practice sessions.
+- Earn 1 XP per minute of practice and progress from level 1 to 100.
+- Assign up to three weighted attributes to each skill.
+- Visualize character progression through a dashboard and radar chart.
+- Get started with 13 predefined skills.
 
-## Files
-Planned project technologies and components:
+## Project Structure
 
-- Python 3.11 — Primary programming language
-- PySide6 — Graphical user interface
-- SQLite — Local data storage
-- GitHub — Version control
-- Trello — Project management
-
-The project structure and file documentation will be
-updated as development progresses.
-
-## Considerations
-- The application is currently in the planning and early
-  development stages.
-- Skill progression will use an increasingly demanding
-  experience curve.
-- Skills may contribute to up to three weighted attributes.
-- The initial attribute system will use eight RPG-inspired
-  character attributes.
-- Features and requirements may change during development.
-- The initial release will focus on a single-user,
-  offline desktop experience.
+| File / Directory | Purpose |
+| --- | --- |
+| `main.py` | Application entry point |
+| `config.py` | Application settings and progression rules |
+| `models/` | Data models and validation |
+| `database/` | SQLite initialization and repositories |
+| `services/` | Application logic and progression calculations |
+| `ui/` | Graphical interface and styling |
+| `tests/` | Automated tests |
+| `docs/` | Project documentation |
+| `data/` | Local application data |
 
 ## Usage
-The application is not yet available for use.
 
-Installation instructions and examples will be added once
-a functional version is available.
+From the project root, using a Python virtual environment:
 
-## Project Links
-GitHub Repository:
-https://github.com/BNice-Education/SDEV220-FinalProject_BruceNebergall
+```bash
+python -m pip install -r requirements.txt
+python main.py
+```
 
-Trello Board:
-https://trello.com/b/GxGESiVQ/sdev-220
+Select **Skills** to manage skills and record practice sessions. Select **Dashboard** to view overall progression and character attributes.
 
-## Contact
-Bruce Nebergall
+To run the automated tests:
 
-SDEV 220 — Final Project
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Considerations
+
+- SkillCraft is a single-user, offline desktop application.
+- Progression uses a quadratic XP curve and diminishing returns for attribute contributions.
+- Archived skills retain their practice history and attribute contributions.
+- The SQLite database is created automatically at `data/skillcraft.db`. Deleting it removes locally stored progress.
+
+## Author
+
+Bruce Nebergall  
+SDEV 220 — Final Project  
 Ivy Tech Community College
+
+[Project Trello Board](https://trello.com/b/GxGESiVQ/sdev-220)
