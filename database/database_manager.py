@@ -1,15 +1,25 @@
 """Manages SQLite connections and database initialization."""
 
+import os
+import sys
 import sqlite3
 
 from pathlib import Path
 from contextlib import contextmanager
 from collections.abc import Generator
 
-from config import MIN_LEVEL, MAX_STARTING_LEVEL
+from config import APP_NAME, MIN_LEVEL, MAX_STARTING_LEVEL
 from models.attribute import AttributeType
 
-DEFAULT_DB_PATH = (Path(__file__).resolve().parent.parent/"data"/"skillcraft.db")
+def get_default_db_path() -> Path:
+
+    if getattr(sys, "frozen", False):
+        local_data = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+        return local_data / APP_NAME / "skillcraft.db"
+
+    return (Path(__file__).resolve().parent.parent / "data" / "skillcraft.db")
+
+DEFAULT_DB_PATH = get_default_db_path()
 
 
 class DatabaseManager:
@@ -36,8 +46,7 @@ class DatabaseManager:
 
     def initialize_database(self) -> None:
 
-        attribute_types = ", ".join(f"'{attribute.value}'"for attribute in AttributeType
-        )
+        attribute_types = ", ".join(f"'{attribute.value}'"for attribute in AttributeType)
 
         with self.connect() as connection:
 
