@@ -44,10 +44,9 @@ class SkillsPage(QWidget):
         title.setObjectName("pageTitle")
 
         self.add_button = QPushButton("Add Skill")
+        self.add_button.setObjectName("primaryButton")
 
-        self.add_button.clicked.connect(
-            lambda: self.add_skill_requested.emit()
-        )
+        self.add_button.clicked.connect(lambda: self.add_skill_requested.emit())
 
         header.addWidget(title)
         header.addStretch()
@@ -77,9 +76,7 @@ class SkillsPage(QWidget):
 
         self.cards_container = QWidget()
 
-        self.cards_layout = QVBoxLayout(
-            self.cards_container
-        )
+        self.cards_layout = QVBoxLayout(self.cards_container)
 
         self.cards_layout.setContentsMargins(0, 0, 0, 0)
         self.cards_layout.setSpacing(12)
@@ -88,18 +85,11 @@ class SkillsPage(QWidget):
 
         layout.addLayout(header)
         layout.addWidget(subtitle)
-        layout.addWidget(self.status_label)
-        layout.addWidget(scroll_area, 1)
-
-        layout.addLayout(header)
-        layout.addWidget(subtitle)
         layout.addLayout(filter_layout)
         layout.addWidget(self.status_label)
         layout.addWidget(scroll_area, 1)
 
-        self.filter_input.currentIndexChanged.connect(
-            self.refresh
-        )
+        self.filter_input.currentIndexChanged.connect(self.refresh)
 
     def refresh(self) -> None:
 
@@ -107,9 +97,7 @@ class SkillsPage(QWidget):
 
         try:
 
-            summaries = self.skill_service.get_skills(
-                include_archived=(filter_mode != "active")
-            )
+            summaries = self.skill_service.get_skills(include_archived=(filter_mode != "active"))
 
             if filter_mode == "archived":
 
@@ -119,11 +107,12 @@ class SkillsPage(QWidget):
                     if summary.skill.is_archived
                 ]
 
-        except (sqlite3.Error, ValueError) as error:
+        except (sqlite3.Error, ValueError, TypeError) as error:
 
-            self.status_label.setText(
-                f"Unable to refresh skills: {error}"
-            )
+            self._clear_cards()
+            self.cards_layout.addStretch()
+
+            self.status_label.setText(f"Unable to refresh skills: {error}")
 
             return
 
@@ -137,20 +126,14 @@ class SkillsPage(QWidget):
                 "all": "No skills yet. Create a skill to get started."
             }
 
-            self.status_label.setText(
-                messages[filter_mode]
-            )
+            self.status_label.setText(messages[filter_mode])
 
         else:
 
-            self.status_label.setText(
-                f"Skills displayed: {len(summaries)}"
-            )
+            self.status_label.setText(f"Skills displayed: {len(summaries)}")
 
             for summary in summaries:
-
                 card = self._create_skill_card(summary)
-
                 self.cards_layout.addWidget(card)
 
         self.cards_layout.addStretch()
@@ -158,19 +141,14 @@ class SkillsPage(QWidget):
     def _clear_cards(self) -> None:
 
         while self.cards_layout.count():
-
             item = self.cards_layout.takeAt(0)
-
             widget = item.widget()
 
             if widget is not None:
                 widget.hide()
                 widget.deleteLater()
 
-    def _create_skill_card(
-        self,
-        summary: SkillSummary
-    ) -> QFrame:
+    def _create_skill_card(self, summary: SkillSummary) -> QFrame:
 
         skill = summary.skill
         skill_id = skill.skill_id
@@ -188,11 +166,8 @@ class SkillsPage(QWidget):
 
         header = QHBoxLayout()
 
-        name = QLabel(
-            f"{skill.name} (Archived)"
-            if skill.is_archived
-            else skill.name
-        )
+        name = QLabel(f"{skill.name} (Archived)" if skill.is_archived else skill.name)
+
         name.setObjectName("skillName")
         name.setTextFormat(Qt.TextFormat.PlainText)
         name.setWordWrap(True)
@@ -213,11 +188,7 @@ class SkillsPage(QWidget):
 
             layout.addWidget(description)
 
-        attribute_text = " · ".join(
-            f"{weight.attribute_type.value.title()} "
-            f"({weight.weight:.0%})"
-            for weight in summary.attribute_weights
-        )
+        attribute_text = " · ".join(f"{weight.attribute_type.value.title()} " f"({weight.weight:.2%})"for weight in summary.attribute_weights)
 
         attributes = QLabel(attribute_text)
         attributes.setObjectName("skillAttributes")
@@ -245,9 +216,7 @@ class SkillsPage(QWidget):
 
         stats = QHBoxLayout()
 
-        hours = QLabel(
-            f"{summary.total_hours:,.1f} logged hours"
-        )
+        hours = QLabel(f"{summary.total_hours:,.2f} logged hours")
 
         progress = QLabel(progress_text)
 
@@ -261,18 +230,13 @@ class SkillsPage(QWidget):
 
         details_button = QPushButton("Details")
         practice_button = QPushButton("Log Practice")
+        practice_button.setObjectName("primaryButton")
 
         practice_button.setEnabled(not skill.is_archived)
 
-        details_button.clicked.connect(
-            lambda checked=False, sid=skill_id:
-                self.skill_details_requested.emit(sid)
-        )
+        details_button.clicked.connect(lambda checked=False, sid=skill_id:self.skill_details_requested.emit(sid))
 
-        practice_button.clicked.connect(
-            lambda checked=False, sid=skill_id:
-                self.practice_requested.emit(sid)
-        )
+        practice_button.clicked.connect(lambda checked=False, sid=skill_id:self.practice_requested.emit(sid))
 
         actions.addStretch()
         actions.addWidget(details_button)

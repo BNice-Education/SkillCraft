@@ -2,6 +2,8 @@
 
 import sqlite3
 
+from html import escape
+
 from PySide6.QtCore import Qt, Signal
 
 from PySide6.QtWidgets import (
@@ -55,14 +57,11 @@ class SkillDetailsPage(QWidget):
         navigation = QHBoxLayout()
 
         back_button = QPushButton("Back to Skills")
-        back_button.clicked.connect(
-            lambda: self.back_requested.emit()
-        )
+        back_button.clicked.connect(lambda: self.back_requested.emit()
+)
 
         self.edit_skill_button = QPushButton("Edit Skill")
-        self.edit_skill_button.clicked.connect(
-            self._edit_skill
-        )
+        self.edit_skill_button.clicked.connect(self._edit_skill)
 
         navigation.addWidget(back_button)
         navigation.addStretch()
@@ -78,9 +77,7 @@ class SkillDetailsPage(QWidget):
         self.title_label.setWordWrap(True)
 
         self.description_label = QLabel()
-        self.description_label.setTextFormat(
-            Qt.TextFormat.PlainText
-        )
+        self.description_label.setTextFormat(Qt.TextFormat.PlainText)
         self.description_label.setWordWrap(True)
 
         self.status_label = QLabel()
@@ -131,9 +128,8 @@ class SkillDetailsPage(QWidget):
         history_heading.setObjectName("sectionTitle")
 
         self.practice_button = QPushButton("Log Practice")
-        self.practice_button.clicked.connect(
-            self._log_practice
-        )
+        self.practice_button.setObjectName("primaryButton")
+        self.practice_button.clicked.connect(self._log_practice)
 
         history_header.addWidget(history_heading)
         history_header.addStretch()
@@ -147,21 +143,13 @@ class SkillDetailsPage(QWidget):
 
         self.history_table.setColumnCount(3)
 
-        self.history_table.setHorizontalHeaderLabels(
-            ["Date", "Duration", "Notes"]
-        )
+        self.history_table.setHorizontalHeaderLabels(["Date", "Duration", "Notes"])
 
-        self.history_table.setEditTriggers(
-            QAbstractItemView.EditTrigger.NoEditTriggers
-        )
+        self.history_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
 
-        self.history_table.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectRows
-        )
+        self.history_table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
 
-        self.history_table.setSelectionMode(
-            QAbstractItemView.SelectionMode.SingleSelection
-        )
+        self.history_table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
 
         self.history_table.setSortingEnabled(False)
         self.history_table.setAlternatingRowColors(True)
@@ -171,17 +159,11 @@ class SkillDetailsPage(QWidget):
 
         header = self.history_table.horizontalHeader()
 
-        header.setSectionResizeMode(
-            0, QHeaderView.ResizeMode.ResizeToContents
-        )
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
 
-        header.setSectionResizeMode(
-            1, QHeaderView.ResizeMode.ResizeToContents
-        )
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
 
-        header.setSectionResizeMode(
-            2, QHeaderView.ResizeMode.Stretch
-        )
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
 
         layout.addWidget(self.history_table, 1)
 
@@ -195,21 +177,16 @@ class SkillDetailsPage(QWidget):
 
         self.edit_session_button = QPushButton("Edit Session")
         self.delete_session_button = QPushButton("Delete Session")
+        self.delete_session_button.setObjectName("dangerButton")
 
         self.edit_session_button.setEnabled(False)
         self.delete_session_button.setEnabled(False)
 
-        self.edit_session_button.clicked.connect(
-            self._edit_session
-        )
+        self.edit_session_button.clicked.connect( self._edit_session)
 
-        self.delete_session_button.clicked.connect(
-            self._delete_session
-        )
+        self.delete_session_button.clicked.connect(self._delete_session)
 
-        self.history_table.itemSelectionChanged.connect(
-            self._update_session_actions
-        )
+        self.history_table.itemSelectionChanged.connect(self._update_session_actions)
 
         session_actions.addStretch()
         session_actions.addWidget(self.edit_session_button)
@@ -222,15 +199,11 @@ class SkillDetailsPage(QWidget):
         skill_actions = QHBoxLayout()
 
         self.archive_button = QPushButton("Archive Skill")
-        self.archive_button.clicked.connect(
-            self._toggle_archive
-        )
+        self.archive_button.clicked.connect(self._toggle_archive)
 
         delete_button = QPushButton("Delete Skill")
         delete_button.setObjectName("dangerButton")
-        delete_button.clicked.connect(
-            self._delete_skill
-        )
+        delete_button.clicked.connect(self._delete_skill)
 
         skill_actions.addWidget(self.archive_button)
         skill_actions.addStretch()
@@ -247,11 +220,9 @@ class SkillDetailsPage(QWidget):
             if summary is None:
                 raise ValueError("The skill could not be found.")
 
-            sessions = self.skill_service.get_practice_history(
-                skill_id
-            )
+            sessions = self.skill_service.get_practice_history(skill_id)
 
-        except (ValueError, sqlite3.Error) as error:
+        except (ValueError, TypeError, sqlite3.Error) as error:
 
             self._show_error(error)
 
@@ -282,9 +253,7 @@ class SkillDetailsPage(QWidget):
 
         self.title_label.setText(skill.name)
 
-        self.description_label.setText(
-            skill.description or "No description provided."
-        )
+        self.description_label.setText(skill.description or "No description provided.")
 
         self.status_label.setText(
             "Status: Archived"
@@ -292,25 +261,16 @@ class SkillDetailsPage(QWidget):
             else "Status: Active"
         )
 
-        self.level_label.setText(
-            f"Level\n{summary.level:.2f}"
-        )
+        self.level_label.setText(f"Level\n{summary.level:.2f}")
 
-        self.hours_label.setText(
-            f"Practice Hours\n{summary.total_hours:,.1f}"
-        )
+        self.hours_label.setText(f"Practice Hours\n{summary.total_hours:,.2f}")
 
-        self.xp_label.setText(
-            f"Earned XP\n{summary.earned_xp:,}"
-        )
+        self.xp_label.setText(f"Earned XP\n{summary.earned_xp:,}")
 
         if summary.level >= MAX_LEVEL:
 
             self.progress_bar.setValue(100)
-
-            self.progress_label.setText(
-                "Maximum level reached"
-            )
+            self.progress_label.setText("Maximum level reached")
 
         else:
 
@@ -318,9 +278,7 @@ class SkillDetailsPage(QWidget):
 
             self.progress_bar.setValue(percentage)
 
-            self.progress_label.setText(
-                f"{percentage}% to next level"
-            )
+            self.progress_label.setText(f"{percentage}% to next level")
 
         attributes = "\n".join(
             f"{weight.attribute_type.value.title()}: "
@@ -330,47 +288,32 @@ class SkillDetailsPage(QWidget):
 
         self.attributes_label.setText(attributes)
 
-        self.archive_button.setText(
-            "Restore Skill"
-            if skill.is_archived
-            else "Archive Skill"
-        )
+        self.archive_button.setText("Restore Skill" if skill.is_archived else "Archive Skill")
 
-        self.practice_button.setEnabled(
-            not skill.is_archived
-        )
+        self.practice_button.setEnabled(not skill.is_archived)
 
     def _populate_history(self) -> None:
 
         self.history_table.clearSelection()
         self.history_table.setRowCount(0)
 
-        self.history_table.setRowCount(
-            len(self.sessions)
-        )
+        self.history_table.setRowCount(len(self.sessions))
 
         for row, session in enumerate(self.sessions):
 
-            hours, minutes = divmod(
-                session.duration_minutes,
-                60
-            )
+            hours, minutes = divmod(session.duration_minutes, 60)
 
-            values = (
-                session.practice_date.strftime("%b %d, %Y"),
-                f"{hours}h {minutes}m",
-                session.notes
-            )
+            values = (session.practice_date.strftime("%b %d, %Y"), f"{hours}h {minutes}m", session.notes)
 
             for column, value in enumerate(values):
 
                 item = QTableWidgetItem(value)
 
-                self.history_table.setItem(
-                    row,
-                    column,
-                    item
-                )
+                if column == 2 and value:
+                    notes = escape(value).replace("\n", "<br>")
+                    item.setToolTip(f"<qt>{notes}</qt>")
+
+                self.history_table.setItem(row,column,item)
 
         self.history_status.setText(
             f"Practice sessions: {len(self.sessions)}"
@@ -461,20 +404,15 @@ class SkillDetailsPage(QWidget):
         if not self._confirm(
             "Delete Practice Session",
             "Permanently delete this practice session?\n\n"
-            "Skill and attribute progression will be recalculated."
-        ):
+            "Skill and attribute progression will be recalculated."):
             return
 
         try:
 
-            if not self.skill_service.delete_practice(
-                session.session_id
-            ):
-                raise ValueError(
-                    "The practice session could not be found."
-                )
+            if not self.skill_service.delete_practice(session.session_id):
+                raise ValueError("The practice session could not be found.")
 
-        except (ValueError, sqlite3.Error) as error:
+        except (ValueError, TypeError, sqlite3.Error) as error:
 
             self._show_error(error)
 
@@ -490,26 +428,17 @@ class SkillDetailsPage(QWidget):
         skill = self.summary.skill
 
         try:
-
             if skill.is_archived:
-
-                success = self.skill_service.restore_skill(
-                    skill.skill_id
-                )
+                success = self.skill_service.restore_skill(skill.skill_id)
 
             else:
-
-                success = self.skill_service.archive_skill(
-                    skill.skill_id
-                )
+                success = self.skill_service.archive_skill(skill.skill_id)
 
             if not success:
                 raise ValueError("The skill could not be found.")
 
-        except (ValueError, sqlite3.Error) as error:
-
+        except (ValueError, TypeError, sqlite3.Error) as error:
             self._show_error(error)
-
             return
 
         self.refresh()
@@ -531,14 +460,10 @@ class SkillDetailsPage(QWidget):
             return
 
         try:
-
-            if not self.skill_service.delete_skill(
-                skill.skill_id
-            ):
+            if not self.skill_service.delete_skill(skill.skill_id):
                 raise ValueError("The skill could not be found.")
 
-        except (ValueError, sqlite3.Error) as error:
-
+        except (ValueError, TypeError, sqlite3.Error) as error:
             self._show_error(error)
 
             return
@@ -557,23 +482,18 @@ class SkillDetailsPage(QWidget):
         dialog.setTextFormat(Qt.TextFormat.PlainText)
         dialog.setText(message)
 
-        dialog.setStandardButtons(
-            QMessageBox.StandardButton.Yes
-            | QMessageBox.StandardButton.No
-        )
+        dialog.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
 
-        dialog.setDefaultButton(
-            QMessageBox.StandardButton.No
-        )
+        dialog.setDefaultButton(QMessageBox.StandardButton.No)
 
-        return (
-            dialog.exec() == QMessageBox.StandardButton.Yes
-        )
+        return (dialog.exec() == QMessageBox.StandardButton.Yes)
 
     def _show_error(self, error: Exception) -> None:
 
-        QMessageBox.warning(
-            self,
-            "Skill Management Error",
-            str(error)
-        )
+        dialog = QMessageBox(self)
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setWindowTitle("Skill Management Error")
+        dialog.setTextFormat(Qt.TextFormat.PlainText)
+        dialog.setText(str(error))
+        dialog.setStandardButtons(QMessageBox.StandardButton.Ok)
+        dialog.exec()
