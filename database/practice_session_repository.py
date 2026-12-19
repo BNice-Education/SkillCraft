@@ -10,10 +10,7 @@ from models.practice_session import PracticeSession
 
 class PracticeSessionRepository:
 
-    def __init__(
-        self,
-        connection: sqlite3.Connection
-    ) -> None:
+    def __init__(self,connection: sqlite3.Connection) -> None:
 
         self.connection = connection
 
@@ -24,9 +21,7 @@ class PracticeSessionRepository:
             session_id=row["session_id"],
             skill_id=row["skill_id"],
             duration_minutes=row["duration_minutes"],
-            practice_date=date.fromisoformat(
-                row["practice_date"]
-            ),
+            practice_date=date.fromisoformat(row["practice_date"]),
             notes=row["notes"]
         )
 
@@ -53,15 +48,9 @@ class PracticeSessionRepository:
             )
         )
 
-        return replace(
-            session,
-            session_id=cursor.lastrowid
-        )
+        return replace(session, session_id=cursor.lastrowid)
 
-    def get_by_id(
-        self,
-        session_id: int
-    ) -> PracticeSession | None:
+    def get_by_id(self, session_id: int) -> PracticeSession | None:
 
         row = self.connection.execute(
             """
@@ -77,10 +66,7 @@ class PracticeSessionRepository:
 
         return self._row_to_session(row)
 
-    def get_for_skill(
-        self,
-        skill_id: int
-    ) -> list[PracticeSession]:
+    def get_for_skill(self, skill_id: int) -> list[PracticeSession]:
 
         rows = self.connection.execute(
             """
@@ -92,10 +78,7 @@ class PracticeSessionRepository:
             (skill_id,)
         ).fetchall()
 
-        return [
-            self._row_to_session(row)
-            for row in rows
-        ]
+        return [self._row_to_session(row)for row in rows]
 
     def get_total_minutes(self, skill_id: int) -> int:
 
@@ -120,18 +103,17 @@ class PracticeSessionRepository:
         cursor = self.connection.execute(
             """
             UPDATE practice_sessions
-            SET skill_id = ?,
-                duration_minutes = ?,
+            SET duration_minutes = ?,
                 practice_date = ?,
                 notes = ?
-            WHERE session_id = ?
+            WHERE session_id = ? AND skill_id = ?
             """,
             (
-                session.skill_id,
                 session.duration_minutes,
                 session.practice_date.isoformat(),
                 session.notes,
-                session.session_id
+                session.session_id,
+                session.skill_id
             )
         )
 

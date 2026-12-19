@@ -47,10 +47,7 @@ def configure_appearance(app: QApplication) -> None:
 
     for role, color in colors.items():
 
-        palette.setColor(
-            role,
-            QColor(color)
-        )
+        palette.setColor(role,QColor(color))
 
     disabled_roles = (
         QPalette.ColorRole.WindowText,
@@ -60,34 +57,21 @@ def configure_appearance(app: QApplication) -> None:
 
     for role in disabled_roles:
 
-        palette.setColor(
-            QPalette.ColorGroup.Disabled,
-            role,
-            QColor("#64748B")
-        )
+        palette.setColor(QPalette.ColorGroup.Disabled,role,QColor("#64748B"))
 
     app.setPalette(palette)
 
-    stylesheet_path = (
-        Path(__file__).resolve().parent
-        / "ui"
-        / "styles.qss"
-    )
+    stylesheet_path = (Path(__file__).resolve().parent/ "ui"/ "styles.qss")
 
     try:
 
-        stylesheet = stylesheet_path.read_text(
-            encoding="utf-8"
-        )
+        stylesheet = stylesheet_path.read_text(encoding="utf-8")
 
         app.setStyleSheet(stylesheet)
 
     except (OSError, UnicodeError) as error:
 
-        print(
-            f"Unable to load stylesheet: {error}",
-            file=sys.stderr
-        )
+        print(f"Unable to load stylesheet: {error}",file=sys.stderr)
 
 
 def main() -> int:
@@ -106,13 +90,9 @@ def main() -> int:
 
         seed_starter_skills(database)
 
-    except (sqlite3.Error, OSError) as error:
+    except (sqlite3.Error, OSError, ValueError, TypeError) as error:
 
-        QMessageBox.critical(
-            None,
-            "Database Error",
-            f"Unable to initialize the database:\n{error}"
-        )
+        QMessageBox.critical(None,"Database Error",f"Unable to initialize the database:\n{error}")
 
         return 1
 
@@ -120,10 +100,7 @@ def main() -> int:
 
     character_service = CharacterService(skill_service)
 
-    window = MainWindow(
-        skill_service,
-        character_service
-    )
+    window = MainWindow(skill_service,character_service)
 
     window.show()
 

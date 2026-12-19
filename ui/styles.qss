@@ -1,9 +1,4 @@
 /* =========================================================
-   SkillCraft — Application Stylesheet
-   ========================================================= */
-
-
-/* =========================================================
    1. Global Appearance
    ========================================================= */
 
@@ -147,6 +142,10 @@ QFrame#sidebar QPushButton:pressed {
     background-color: #1D3834;
 }
 
+QFrame#sidebar QPushButton:focus {
+    border-color: #2DD4BF;
+}
+
 
 /* =========================================================
    4. Cards and Containers
@@ -195,6 +194,10 @@ QPushButton:pressed {
     background-color: #182231;
 }
 
+QPushButton:default {
+    border-color: #94A3B8;
+}
+
 QPushButton:focus {
     border-color: #2DD4BF;
 }
@@ -210,27 +213,27 @@ QPushButton:disabled {
    6. Primary Action Buttons
    ========================================================= */
 
-QPushButton#primaryButton,
-QPushButton:default {
+QPushButton#primaryButton {
     background-color: #0F766E;
     color: #FFFFFF;
     border: 1px solid #14B8A6;
     font-weight: 600;
 }
 
-QPushButton#primaryButton:hover,
-QPushButton:default:hover {
+QPushButton#primaryButton:hover {
     background-color: #115E59;
     border-color: #2DD4BF;
 }
 
-QPushButton#primaryButton:pressed,
-QPushButton:default:pressed {
+QPushButton#primaryButton:pressed {
     background-color: #134E4A;
 }
 
-QPushButton#primaryButton:disabled,
-QPushButton:default:disabled {
+QPushButton#primaryButton:focus {
+    border-color: #99F6E4;
+}
+
+QPushButton#primaryButton:disabled {
     background-color: #1E293B;
     color: #64748B;
     border-color: #334155;
@@ -254,6 +257,10 @@ QPushButton#dangerButton:hover {
 
 QPushButton#dangerButton:pressed {
     background-color: #582C34;
+}
+
+QPushButton#dangerButton:focus {
+    border-color: #FCA5A5;
 }
 
 QPushButton#dangerButton:disabled {

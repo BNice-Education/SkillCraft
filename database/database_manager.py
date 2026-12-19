@@ -1,38 +1,36 @@
 """Manages SQLite connections and database initialization."""
 
+import os
+import sys
 import sqlite3
 
 from pathlib import Path
 from contextlib import contextmanager
-from collections.abc import Iterator
+from collections.abc import Generator
 
-from config import MIN_LEVEL, MAX_STARTING_LEVEL
+from config import APP_NAME, MIN_LEVEL, MAX_STARTING_LEVEL
 from models.attribute import AttributeType
 
+def get_default_db_path() -> Path:
 
-DEFAULT_DB_PATH = (
-    Path(__file__).resolve().parent.parent
-    / "data"
-    / "skillcraft.db"
-)
+    if getattr(sys, "frozen", False):
+        local_data = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+        return local_data / APP_NAME / "skillcraft.db"
+
+    return (Path(__file__).resolve().parent.parent / "data" / "skillcraft.db")
+
+DEFAULT_DB_PATH = get_default_db_path()
 
 
 class DatabaseManager:
 
-    def __init__(
-        self,
-        db_path: str | Path = DEFAULT_DB_PATH
-    ) -> None:
+    def __init__(self,db_path: str | Path = DEFAULT_DB_PATH) -> None:
 
         self.db_path = Path(db_path)
-
-        self.db_path.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
     @contextmanager
-    def connect(self) -> Iterator[sqlite3.Connection]:
+    def connect(self) -> Generator[sqlite3.Connection, None, None]:
 
         connection = sqlite3.connect(self.db_path)
 
@@ -48,10 +46,7 @@ class DatabaseManager:
 
     def initialize_database(self) -> None:
 
-        attribute_types = ", ".join(
-            f"'{attribute.value}'"
-            for attribute in AttributeType
-        )
+        attribute_types = ", ".join(f"'{attribute.value}'"for attribute in AttributeType)
 
         with self.connect() as connection:
 
@@ -118,9 +113,7 @@ class DatabaseManager:
 
             columns = {
                 row["name"]
-                for row in connection.execute(
-                    "PRAGMA table_info(skills)"
-                )
+                for row in connection.execute("PRAGMA table_info(skills)")
             }
 
             if "is_archived" not in columns:

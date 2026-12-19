@@ -4,9 +4,8 @@ from config import MIN_LEVEL
 
 from database.database_manager import DatabaseManager
 from database.skill_repository import SkillRepository
-from database.attribute_weight_repository import (
-    AttributeWeightRepository
-)
+from database.attribute_weight_repository import AttributeWeightRepository
+
 
 from models.skill import Skill
 from models.attribute import AttributeType as A
@@ -124,16 +123,11 @@ def seed_starter_skills(database: DatabaseManager) -> int:
                     AttributeWeight(
                         skill_id=skill.skill_id,
                         attribute_type=attribute_type,
-                        weight=weight
-                    )
-                    for attribute_type, weight
-                    in allocations.items()
-                ]
+                        weight=weight)
+                    for attribute_type, weight 
+                    in allocations.items()]
 
-                weights.save_weights(
-                    skill.skill_id,
-                    attribute_weights
-                )
+                weights.save_weights(skill.skill_id, attribute_weights)
 
                 created_count += 1
 
@@ -142,7 +136,6 @@ def seed_starter_skills(database: DatabaseManager) -> int:
             INSERT INTO app_metadata (key, value)
             VALUES (?, ?)
             """,
-            (SEED_KEY, "1")
-        )
+            (SEED_KEY, "1"))
 
         return created_count

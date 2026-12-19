@@ -19,29 +19,19 @@ from config import MAX_LEVEL
 
 from models.attribute import AttributeType
 
-from services.character_service import (
-    CharacterService,
-    CharacterSummary
-)
-
+from services.character_service import CharacterService, CharacterSummary
 from ui.widgets.radar_chart import RadarChart
 
 
 class DashboardPage(QWidget):
 
-    def __init__(
-        self,
-        character_service: CharacterService
-    ) -> None:
+    def __init__(self,character_service: CharacterService) -> None:
 
         super().__init__()
 
         self.character_service = character_service
 
-        self.attribute_widgets: dict[
-            AttributeType,
-            tuple[QLabel, QLabel, QProgressBar]
-        ] = {}
+        self.attribute_widgets: dict[AttributeType,tuple[QLabel, QLabel, QProgressBar]] = {}
 
         self._build_ui()
 
@@ -65,9 +55,7 @@ class DashboardPage(QWidget):
         title = QLabel("Character Overview")
         title.setObjectName("pageTitle")
 
-        subtitle = QLabel(
-            "Your experience. Your abilities. Your progression."
-        )
+        subtitle = QLabel("Your experience. Your abilities. Your progress.")
 
         subtitle.setWordWrap(True)
 
@@ -88,17 +76,11 @@ class DashboardPage(QWidget):
         stats_layout = QHBoxLayout()
         stats_layout.setSpacing(12)
 
-        skills_card, self.skills_value = (
-            self._create_stat_card("Skills Tracked")
-        )
+        skills_card, self.skills_value = (self._create_stat_card("Skills Tracked"))
 
-        hours_card, self.hours_value = (
-            self._create_stat_card("Practice Hours")
-        )
+        hours_card, self.hours_value = (self._create_stat_card("Practice Hours"))
 
-        xp_card, self.xp_value = (
-            self._create_stat_card("Earned XP")
-        )
+        xp_card, self.xp_value = (self._create_stat_card("Earned XP"))
 
         stats_layout.addWidget(skills_card, 1)
         stats_layout.addWidget(hours_card, 1)
@@ -119,10 +101,7 @@ class DashboardPage(QWidget):
         radar_heading.setObjectName("sectionTitle")
 
         self.radar_chart = RadarChart(
-            labels=[
-                attribute_type.value.title()
-                for attribute_type in AttributeType
-            ],
+            labels=[attribute_type.value.title()for attribute_type in AttributeType],
             maximum=MAX_LEVEL
         )
 
@@ -146,25 +125,17 @@ class DashboardPage(QWidget):
 
         for index, attribute_type in enumerate(AttributeType):
 
-            card = self._create_attribute_card(
-                attribute_type
-            )
+            card = self._create_attribute_card(attribute_type)
 
             row, column = divmod(index, 2)
 
-            attribute_grid.addWidget(
-                card,
-                row,
-                column
-            )
+            attribute_grid.addWidget(card,row,column)
 
         layout.addLayout(attribute_grid)
 
         # Highest-level skill
 
-        highest_card, self.highest_skill_value = (
-            self._create_stat_card("Highest-Level Skill")
-        )
+        highest_card, self.highest_skill_value = (self._create_stat_card("Highest-Level Skill"))
 
         self.highest_skill_value.setWordWrap(True)
 
@@ -177,9 +148,7 @@ class DashboardPage(QWidget):
         outer_layout.addWidget(scroll_area)
 
     @staticmethod
-    def _create_stat_card(
-        title: str
-    ) -> tuple[QFrame, QLabel]:
+    def _create_stat_card(title: str) -> tuple[QFrame, QLabel]:
 
         card = QFrame()
         card.setObjectName("statCard")
@@ -201,10 +170,7 @@ class DashboardPage(QWidget):
 
         return card, value
 
-    def _create_attribute_card(
-        self,
-        attribute_type: AttributeType
-    ) -> QFrame:
+    def _create_attribute_card(self,attribute_type: AttributeType) -> QFrame:
 
         card = QFrame()
         card.setObjectName("attributeCard")
@@ -216,9 +182,7 @@ class DashboardPage(QWidget):
 
         header = QHBoxLayout()
 
-        name = QLabel(
-            attribute_type.value.title()
-        )
+        name = QLabel(attribute_type.value.title())
 
         name.setObjectName("attributeName")
 
@@ -241,11 +205,7 @@ class DashboardPage(QWidget):
         layout.addWidget(progress_bar)
         layout.addWidget(xp)
 
-        self.attribute_widgets[attribute_type] = (
-            level,
-            xp,
-            progress_bar
-        )
+        self.attribute_widgets[attribute_type] = (level,xp,progress_bar)
 
         return card
 
@@ -253,19 +213,12 @@ class DashboardPage(QWidget):
 
         try:
 
-            summary = (
-                self.character_service.get_character_summary()
-            )
+            summary = (self.character_service.get_character_summary())
 
-        except (ValueError, sqlite3.Error) as error:
+        except (ValueError, TypeError, sqlite3.Error) as error:
 
-            self.status_label.setText(
-                f"Unable to refresh dashboard: {error}\n"
-                "Displayed statistics may be out of date."
-            )
-
+            self.status_label.setText(f"Unable to refresh dashboard: {error}\n""Displayed statistics may be out of date.")
             self.status_label.show()
-
             return
 
         self.status_label.clear()
@@ -276,91 +229,44 @@ class DashboardPage(QWidget):
         self._populate_radar_chart(summary)
         self._populate_highest_skill(summary)
 
-    def _populate_statistics(
-        self,
-        summary: CharacterSummary
-    ) -> None:
+    def _populate_statistics(self,summary: CharacterSummary) -> None:
 
-        self.skills_value.setText(
-            f"{summary.skill_count:,}"
-        )
+        self.skills_value.setText(f"{summary.skill_count:,}")
 
-        self.hours_value.setText(
-            f"{summary.total_hours:,.1f}"
-        )
+        self.hours_value.setText(f"{summary.total_hours:,.2f}")
 
-        self.xp_value.setText(
-            f"{summary.total_earned_xp:,}"
-        )
+        self.xp_value.setText(f"{summary.total_earned_xp:,}")
 
-    def _populate_attributes(
-        self,
-        summary: CharacterSummary
-    ) -> None:
+    def _populate_attributes(self,summary: CharacterSummary) -> None:
 
         for attribute in summary.attributes:
 
             attribute_type = attribute.attribute_type
+            level_label, xp_label, progress_bar = (self.attribute_widgets[attribute_type])
 
-            level_label, xp_label, progress_bar = (
-                self.attribute_widgets[attribute_type]
-            )
+            attribute_xp = summary.attribute_xp.get(attribute_type,0.0)
 
-            attribute_xp = summary.attribute_xp.get(
-                attribute_type,
-                0.0
-            )
+            level_label.setText(f"Lv. {attribute.level:.2f}")
+            xp_label.setText(f"{attribute_xp:,.2f} XP")
 
-            level_label.setText(
-                f"Lv. {attribute.level:.2f}"
-            )
+            progress_bar.setValue(round(attribute.level * 100))
 
-            xp_label.setText(
-                f"{attribute_xp:,.2f} XP"
-            )
-
-            progress_bar.setValue(
-                round(attribute.level * 100)
-            )
-
-    def _populate_highest_skill(
-        self,
-        summary: CharacterSummary
-    ) -> None:
+    def _populate_highest_skill(self,summary: CharacterSummary) -> None:
 
         highest = summary.highest_skill
 
         if highest is None:
-
-            self.highest_skill_value.setText(
-                "No skills tracked yet."
-            )
-
+            self.highest_skill_value.setText("No skills tracked yet.")
             return
 
-        archive_status = (
-            " (Archived)"
-            if highest.skill.is_archived
-            else ""
-        )
+        archive_status = (" (Archived)" if highest.skill.is_archived else "")
 
-        self.highest_skill_value.setText(
-            f"{highest.skill.name}{archive_status}"
-            f" — Lv. {highest.level:.2f}"
-        )
-    def _populate_radar_chart(
-        self,
-        summary: CharacterSummary
-    ) -> None:
+        self.highest_skill_value.setText(f"{highest.skill.name}{archive_status}"f" — Lv. {highest.level:.2f}")
 
-        levels_by_type = {
-            attribute.attribute_type: attribute.level
-            for attribute in summary.attributes
-        }
+    def _populate_radar_chart(self, summary: CharacterSummary) -> None:
 
-        values = [
-            levels_by_type[attribute_type]
-            for attribute_type in AttributeType
-        ]
+        levels_by_type = {attribute.attribute_type: attribute.level 
+            for attribute in summary.attributes}
 
+        values = [levels_by_type[attribute_type] for attribute_type in AttributeType]
         self.radar_chart.set_values(values)
