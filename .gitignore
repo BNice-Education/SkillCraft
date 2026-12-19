@@ -1,25 +1,38 @@
-# Virtual environment
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
 .venv/
 venv/
+env/
 
-# Python cache
-__pycache__/
-*.pyc
-*.pyo
+# Application data
+data/*.db
+data/*.db-*
+data/*.sqlite
+data/*.sqlite3
 
-# Local database files
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
+# Testing and analysis
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
 
 # IDE settings
 .vscode/
 .idea/
 
-# Testing cache
-.pytest_cache/
-.coverage
+# Environment variables
+.env
+.env.*
+
+# Distribution
+build/
+dist/
+*.egg-info/
 
 # Operating system files
 .DS_Store
